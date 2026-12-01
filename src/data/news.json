@@ -1,5 +1,90 @@
 [
   {
+    "id": 157,
+    "category": "tutorials",
+    "categoryName": "教程指南",
+    "title": "sing-box 与 Shadowrocket 链式代理实战：detour 多跳路由配置与防断流指南",
+    "slug": "sing-box-shadowrocket-chained-proxy-guide",
+    "href": "/news/sing-box-shadowrocket-chained-proxy-guide",
+    "cover_image_url": "/uploads/news/generated/article-150.png",
+    "published_at": "2026-12-01 15:40:00",
+    "updated_at": "2026-12-01 15:40:00",
+    "reads": 1240,
+    "time": "7 min read",
+    "excerpt": "深入讲解 sing-box 内核 outbound.detour 字段与 iOS 端 Shadowrocket 代理链（Proxy Chain）多跳配置实战。涵盖双跳 JSON 编写、MTU 分片调整、multiplex 多路复用冲突排查与出口 IP 一致性核验。",
+    "content": [
+      {
+        "type": "lead",
+        "text": "在移动端与新一代跨平台内核中，如何把高速中转线路与洁净的终端出口串联起来，是解决海外服务访问稳定性与 IP 信用度问题的关键。不同于传统 Clash 生态的规则语法，sing-box 原生通过 outbound 对象中的 detour 参数实现任意层级嵌套，而 iOS 端的 Shadowrocket（小火箭）则提供了直观的代理链图形化串联能力。"
+      },
+      {
+        "type": "h2",
+        "text": "一、 sing-box 核心概念：detour 嵌套与路由闭环"
+      },
+      {
+        "type": "p",
+        "text": "在 sing-box 的 JSON 配置结构中，每一个出站节点（Outbound）都可以声明一个 detour 属性，用来指定该节点在向目标服务器发起连接时，必须先经过哪一个前置出站节点进行流量中继。"
+      },
+      {
+        "type": "list",
+        "items": [
+          "前置入口出站（tag: transit-entry）：负责建立从本地设备到第一跳中转服务器之间的高可靠加密隧道，协议通常选用抗干扰能力强的 VLESS-Reality 或 Shadowsocks-2022；",
+          "终末落地出站（tag: residential-exit）：在配置体中显式写入 \"detour\": \"transit-entry\"。sing-box 内核在调度该出站时，会自动把原本发往公网的 Socket 连接转交给 transit-entry 代理封装发送；",
+          "循环依赖禁忌：配置时严禁出现 A 的 detour 指向 B、同时 B 的 detour 又指回 A 的死循环，否则内核启动校验阶段会直接抛出循环引用异常并拒绝加载。"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "二、 sing-box 多跳 JSON 配置要点与字段拆解"
+      },
+      {
+        "type": "p",
+        "text": "编写 sing-box 链式配置时，除了确保 tag 命名严格对应外，还必须处理好域名解析策略与底层传输参数，避免出现第一跳通畅但第二跳握手超时的问题："
+      },
+      {
+        "type": "list",
+        "items": [
+          "domain_strategy 属地对齐：在终末落地节点中不建议由本地直接解析落地机域名，若落地节点填写的是域名而非纯 IP，应确保前置入口能够正常访问该域名或由远端 DNS 完成解析；",
+          "关闭嵌套层的 multiplex 多路复用：如果第一跳入口已经开启了 smux 或 h2mux 多路复用，第二跳落地节点务必保持 multiplex.enabled 为 false。双层复用叠加不仅无法提速，反而会引发严重的 TCP 队头阻塞与断流；",
+          "UDP over TCP 兼容处理：当第二跳使用纯 SOCKS5 协议且中间链路不支持原生 UDP 转发时，需在出站配置中合理限制或通过 udp_over_tcp 包装，防止游戏联机或视频通话请求卡死。"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "三、 iOS 端 Shadowrocket 图形化代理链（Proxy Chain）设置"
+      },
+      {
+        "type": "p",
+        "text": "对于不使用手动编写 JSON 的 iPhone / iPad 用户，Shadowrocket 内置了零代码的代理链功能，只需四步即可完成双跳串联："
+      },
+      {
+        "type": "list",
+        "items": [
+          "步骤 1：先在 Shadowrocket 首页节点列表中确认同时存在“高速中转节点”与“目标落地节点”，并确保两台节点单独测试均可正常连通；",
+          "步骤 2：找到目标落地节点，点击右侧的感叹号图标进入详情编辑页，向下滑动找到「代理通过（Proxy Chain）」选项；",
+          "步骤 3：点击进入「代理通过」，在节点列表中选中你的“高速中转节点”或某个自动测速策略组，返回并点击右上角「完成」保存；",
+          "步骤 4：回到首页选中该落地节点并开启顶部连接开关，此时所有经过该节点的流量均会先走中转线路，再由落地节点发出。"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "四、 移动端与多跳场景下的 MTU 分片与断流排障"
+      },
+      {
+        "type": "p",
+        "text": "双层加密封装意味着每个数据包都要多承载两套协议头（Header Overhead）。在 4G/5G 蜂窝网络或部分 PPPoE 宽带环境下，如果虚拟网卡 MTU 值设置过高，数据包极易在骨干网中被静默丢弃（黑洞路由），表现为“网页能打开文字，但图片和大文件加载转圈”。"
+      },
+      {
+        "type": "list",
+        "items": [
+          "合理下调 TUN 网卡 MTU：在 sing-box 的 tun 入站配置中，建议将默认 mtu 从 9000 或 1500 下调至 1380 或 1400，为双跳协议头预留充足封装空间；",
+          "启用 strict_route 与 endpoint_independent_nat：确保系统内所有出站请求被干净接管，同时减少 NAT 映射频繁过期造成的长连接中断；",
+          "验证最终出口一致性：连接生效后访问 IP 检测工具（如 BrowserLeaks 或 ipinfo），核实显示的出口 IP、ASN 编号与物理地区确实属于第二跳落地节点，且不存在本地运营商 DNS 旁路泄漏。"
+        ]
+      }
+    ]
+  },
+  {
     "id": 156,
     "category": "tutorials",
     "categoryName": "教程指南",
