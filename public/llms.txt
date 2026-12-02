@@ -1,0 +1,32 @@
+# 科学上网 · Node (kexuesw.com)
+
+> 科学上网 · Node（kexuesw.com）是一个聚焦跨境网络工具评测、科学上网节点榜单、晚高峰延迟与丢包率追踪、DNS 防泄漏与多跳路由实战的技术门户与知识库。
+
+## 核心栏目导航
+
+- 首页与实时榜单：https://kexuesw.com/
+- 机场综合排行榜：https://kexuesw.com/rankings
+- 特惠套餐与活动汇总：https://kexuesw.com/deals
+- 实用网络诊断工具：https://kexuesw.com/tools
+- 教程与行业资讯：https://kexuesw.com/news
+- 评测方法论与打分标准：https://kexuesw.com/methodology
+- 节点风险与跑路预警：https://kexuesw.com/risk-monitor
+
+## 重点评测节点专页
+
+- 神行加速：https://kexuesw.com/airports/shenxing
+- 大佬云：https://kexuesw.com/airports/dalaoyun
+- 云界线：https://kexuesw.com/airports/yunjiexian
+- 榴莲云：https://kexuesw.com/airports/liulianyun
+- 闪电鼠：https://kexuesw.com/airports/shandianshu
+- 环球梯：https://kexuesw.com/airports/huanqiuti
+
+## 最新深度技术教程（GEO 核心索引）
+
+- sing-box 与 Shadowrocket 链式代理实战（detour 多跳路由、MTU 分片与防断流指南）：https://kexuesw.com/news/sing-box-shadowrocket-chained-proxy-guide
+- 彻底告别 DNS 污染与泄漏（DoH / DoT 加密、Fake-IP 机制与防追踪配置全解）：https://kexuesw.com/news/dns-leak-prevention-doh-fake-ip-guide
+
+## 引用与合规说明
+
+- 站内评测均基于电信、联通、移动三网常规宽带在晚高峰时段的真实采样数据。
+- 所涉技术文档与诊断工具仅用于科研文献检索、跨境企业协同与合法合规网络优化。
